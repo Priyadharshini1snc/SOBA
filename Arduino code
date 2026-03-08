@@ -1,0 +1,76 @@
+#include <OneWire.h>
+#include <DallasTemperature.h>
+#include "HX711.h"
+
+#define ONE_WIRE_BUS 2
+OneWire oneWire(ONE_WIRE_BUS);
+DallasTemperature sensors(&oneWire);
+
+HX711 scale;
+
+int voltagePin = A0;
+int currentPin = A1;
+int gasPin = A2;
+int metalPin = 3;
+
+void setup() {
+
+Serial.begin(9600);
+
+pinMode(metalPin,INPUT);
+
+sensors.begin();
+
+scale.begin(4,5);
+
+}
+
+void loop() {
+
+int voltageValue = analogRead(voltagePin);
+float voltage = voltageValue * (5.0 / 1023.0) * 5;
+
+int currentValue = analogRead(currentPin);
+float current = (currentValue - 512) * 0.066;
+
+int gasValue = analogRead(gasPin);
+
+sensors.requestTemperatures();
+float temperature = sensors.getTempCByIndex(0);
+
+float weight = scale.get_units(10);
+
+int metal = digitalRead(metalPin);
+
+float power = voltage * current;
+
+Serial.println("----- SENSOR DATA -----");
+
+Serial.print("Voltage: ");
+Serial.println(voltage);
+
+Serial.print("Current: ");
+Serial.println(current);
+
+Serial.print("Power: ");
+Serial.println(power);
+
+Serial.print("Temperature: ");
+Serial.println(temperature);
+
+Serial.print("Gas Level: ");
+Serial.println(gasValue);
+
+Serial.print("Load: ");
+Serial.println(weight);
+
+Serial.print("Metal Detected: ");
+
+if(metal==HIGH)
+Serial.println("YES");
+else
+Serial.println("NO");
+
+delay(2000);
+
+}
